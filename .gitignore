@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+.vercel
+*.log
+.DS_Store
+# one-time migration exports contain business data
+scripts/*.export.json
+exports/
+.claude/
