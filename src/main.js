@@ -1,5 +1,5 @@
 import './styles.css';
-import { supabase, configured } from './lib/supabase.js';
+import { supabase, configured, publicMode } from './lib/supabase.js';
 import * as db from './lib/db.js';
 import { core, S, monthKeys, current, slBanner, knownSkus } from './lib/model.js';
 import { monLabel } from './lib/mapping.js';
@@ -53,6 +53,7 @@ async function boot() {
     screenMessage('Setup needed', 'VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are not set. Copy .env.example to .env (locally) or add them in the Vercel project settings, then rebuild.');
     return;
   }
+  if (publicMode) { S.user = null; S.allowed = true; mountShell(); await refreshAll(); return; }
   supabase.auth.onAuthStateChange((event, session) => {
     if (event === 'SIGNED_OUT') { S.user = null; screenLogin(); }
     else if (session && (!S.user || S.user.id !== session.user.id)) { S.user = session.user; start(); }
@@ -113,7 +114,7 @@ function mountShell() {
       <h1>Blinkit Monthly P&amp;L</h1>
     </div>
     <div class="top-right">
-      <div class="row-flex small muted"><span>${esc(S.user.email || '')}</span><button class="btn link" id="themeBtn" type="button">Light / dark</button><button class="btn link" id="signOut" type="button">Sign out</button></div>
+      <div class="row-flex small muted">${publicMode ? '' : `<span>${esc(S.user.email || '')}</span>`}<button class="btn link" id="themeBtn" type="button">Light / dark</button>${publicMode ? '' : '<button class="btn link" id="signOut" type="button">Sign out</button>'}</div>
       <div class="months" id="months" aria-label="Months"></div>
     </div>
   </header>
@@ -155,7 +156,7 @@ function mountShell() {
   <main id="view" aria-live="polite"></main>
 </div>`;
   $('#themeBtn').onclick = toggleTheme;
-  $('#signOut').onclick = () => supabase.auth.signOut();
+  if ($('#signOut')) $('#signOut').onclick = () => supabase.auth.signOut();
   document.querySelectorAll('.tab').forEach((t) => { t.onclick = () => { S.tab = t.dataset.tab; render(); }; });
   $('#file').addEventListener('change', (e) => processFiles(e.target.files));
   const drop = $('#drop');

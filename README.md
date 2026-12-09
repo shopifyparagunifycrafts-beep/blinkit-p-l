@@ -49,6 +49,15 @@ select id, email from auth.users where email in ('person@example.com');
 
 Signing in works only for invited users (`shouldCreateUser: false`), and the data is visible only to users in `app_users`.
 
+## Public link mode (no login)
+
+By default the app needs a login. To let anyone with the link open it and see the same data:
+
+1. Apply `supabase/migrations/20261209000100_public_access.sql`.
+2. Set `VITE_PUBLIC_MODE=true` (Vercel env var, then redeploy).
+
+**Anyone with the link can then view, edit and delete every month, cost and ad figure.** Undo with `supabase/rollback/public_access_off.sql` and by removing `VITE_PUBLIC_MODE`. Without the migration the public build shows load errors, and with the migration but without the env var the login screen still appears.
+
 ## Import the existing months from the artifact (one time)
 
 1. Open the old artifact and click **Export JSON** (downloads `blinkit-pnl-export.json`: all saved months, the cost master and SL mappings).
